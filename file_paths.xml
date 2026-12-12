@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Exported documents (PDF / DOCX / TXT) live here and are shared through FileProvider. -->
+    <files-path name="documents" path="documents/" />
+    <!-- Temporary camera captures. -->
+    <cache-path name="captures" path="captures/" />
+</paths>
