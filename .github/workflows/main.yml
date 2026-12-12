@@ -10,71 +10,13 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: |
-          if [ -f "./gradlew" ]; then
-            chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-          elif [ -f "./build.gradle" ] || [ -f "./build.gradle.kts" ] || [ -f "./settings.gradle" ] || [ -f "./settings.gradle.kts" ]; then
-            gradle assembleDebug --no-daemon
-          else
-            mkdir -p app/src/main/java/com/example/photodoc app/src/main/res/layout
-            cat << 'EOF' > settings.gradle
-            rootProject.name = "PhotoDocApp"
-            include ':app'
-            EOF
-            cat << 'EOF' > build.gradle
-            buildscript {
-              repositories { google(); mavenCentral() }
-              dependencies { classpath 'com.android.tools.build:gradle:8.2.2' }
-            }
-            allprojects {
-              repositories { google(); mavenCentral() }
-            }
-            EOF
-            cat << 'EOF' > app/build.gradle
-            plugins { id 'com.android.application' }
-            android {
-              namespace "com.example.photodoc"
-              compileSdk 34
-              defaultConfig {
-                applicationId "com.example.photodoc"
-                minSdk 21
-                targetSdk 34
-                versionCode 1
-                versionName "1.0"
-              }
-              buildTypes {
-                release { minifyEnabled false }
-              }
-            }
-            EOF
-            cat << 'EOF' > app/src/main/AndroidManifest.xml
-            <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <application android:label="PhotoDoc App">
-                <activity android:name=".MainActivity" android:exported="true">
-                  <intent-filter>
-                    <action android:name="android.intent.action.MAIN"/>
-                    <category android:name="android.intent.category.LAUNCHER"/>
-                  </intent-filter>
-                </activity>
-              </application>
-            </manifest>
-            EOF
-            cat << 'EOF' > app/src/main/java/com/example/photodoc/MainActivity.java
-            package com.example.photodoc;
-            import android.app.Activity;
-            import android.os.Bundle;
-            import android.widget.TextView;
-            public class MainActivity extends Activity {
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                super.onCreate(savedInstanceState);
-                TextView tv = new TextView(this);
-                tv.setText("Photo to Document App Ready");
-                setContentView(tv);
-              }
-            }
-            EOF
-            gradle assembleDebug --no-daemon --stacktrace
-          fi
+          mkdir -p app/src/main/java/com/example/photodoc
+          printf 'rootProject.name = "PhotoDocApp"\ninclude ":app"\n' > settings.gradle
+          printf 'buildscript {\n  repositories { google(); mavenCentral() }\n  dependencies { classpath "com.android.tools.build:gradle:8.2.2" }\n}\nallprojects {\n  repositories { google(); mavenCentral() }\n}\n' > build.gradle
+          printf 'plugins { id "com.android.application" }\nandroid {\n  namespace "com.example.photodoc"\n  compileSdk 34\n  defaultConfig { applicationId "com.example.photodoc"; minSdk 21; targetSdk 34; versionCode 1; versionName "1.0" }\n}\n' > app/build.gradle
+          printf '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:label="PhotoDoc App"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>\n' > app/src/main/AndroidManifest.xml
+          printf 'package com.example.photodoc;\nimport android.app.Activity;\nimport android.os.Bundle;\nimport android.widget.TextView;\npublic class MainActivity extends Activity {\n  protected void onCreate(Bundle b) {\n    super.onCreate(b);\n    TextView t = new TextView(this);\n    t.setText("Photo to Document App Ready");\n    setContentView(t);\n  }\n}\n' > app/src/main/java/com/example/photodoc/MainActivity.java
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: PhotoDocPro-apk
